@@ -23,6 +23,7 @@ import (
 
 	"google.golang.org/adk/agent"
 	"google.golang.org/adk/artifact"
+	"google.golang.org/adk/memory"
 	"google.golang.org/adk/runner"
 	"google.golang.org/adk/server/adkrest/internal/models"
 	"google.golang.org/adk/session"
@@ -33,12 +34,19 @@ type RuntimeAPIController struct {
 	sseTimeout      time.Duration
 	sessionService  session.Service
 	artifactService artifact.Service
+	memoryService   memory.Service
 	agentLoader     agent.Loader
 }
 
 // NewRuntimeAPIController creates the controller for the Runtime API.
-func NewRuntimeAPIController(sessionService session.Service, agentLoader agent.Loader, artifactService artifact.Service, sseTimeout time.Duration) *RuntimeAPIController {
-	return &RuntimeAPIController{sessionService: sessionService, agentLoader: agentLoader, artifactService: artifactService, sseTimeout: sseTimeout}
+func NewRuntimeAPIController(sessionService session.Service, agentLoader agent.Loader, artifactService artifact.Service, memoryService memory.Service, sseTimeout time.Duration) *RuntimeAPIController {
+	return &RuntimeAPIController{
+		sessionService:  sessionService,
+		agentLoader:     agentLoader,
+		artifactService: artifactService,
+		memoryService:   memoryService,
+		sseTimeout:      sseTimeout,
+	}
 }
 
 // RunAgent executes a non-streaming agent run for a given session and message.
@@ -179,6 +187,7 @@ func (c *RuntimeAPIController) getRunner(req models.RunAgentRequest) (*runner.Ru
 		Agent:           curAgent,
 		SessionService:  c.sessionService,
 		ArtifactService: c.artifactService,
+		MemoryService:   c.memoryService,
 	},
 	)
 	if err != nil {
